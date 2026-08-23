@@ -22,3 +22,5 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Run installation smoke test
         run: python test_installation.py
+      - name: Compile dashboard and deployment entry points
+        run: python -m py_compile dashboard.py deployment/kaggle/kaggle_notebook.py

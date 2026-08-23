@@ -11,6 +11,11 @@ from agents.feature_agent import FeatureAgent
 from agents.analysis_agent import AnalysisAgent
 from agents.visualization_agent import VisualizationAgent
 from agents.report_agent import ReportAgent
+from agents.portfolio_agent import PortfolioAgent
+from agents.multi_asset_agent import MultiAssetAgent
+from agents.ml_agent import MLAgent
+from agents.alert_agent import AlertAgent
+from tools.market_stream import MarketDataStreamer
 
 import pandas as pd
 from typing import Dict, List, Optional, Union
@@ -32,6 +37,10 @@ class MainAgent:
         self.analysis_agent = AnalysisAgent()
         self.visualization_agent = VisualizationAgent()
         self.report_agent = ReportAgent()
+        self.portfolio_agent = PortfolioAgent()
+        self.multi_asset_agent = MultiAssetAgent()
+        self.ml_agent = MLAgent()
+        self.alert_agent = AlertAgent()
         
         # Session storage
         self.session = {
@@ -259,6 +268,64 @@ class MainAgent:
             logger.error(f"Error in strategy comparison: {str(e)}")
             return self._handle_error("Comparison error", {'message': str(e)})
     
+    def optimize_portfolio(
+        self,
+        tickers: List[str],
+        period: str = '2y',
+        objective: str = 'max_sharpe',
+        **kwargs
+    ) -> Dict:
+        """Download a universe and produce a constrained long-only allocation."""
+        data_result = self.data_agent.execute(tickers=tickers, period=period)
+        if data_result['status'] != 'success':
+            return self._handle_error("Portfolio data retrieval failed", data_result)
+        return self.portfolio_agent.execute(
+            data_result['data'], objective=objective, **kwargs
+        )
+
+    def analyze_multi_asset(
+        self,
+        tickers: List[str],
+        period: str = '2y',
+        **kwargs
+    ) -> Dict:
+        """Run a cross-sectional momentum backtest for an asset universe."""
+        data_result = self.data_agent.execute(tickers=tickers, period=period)
+        if data_result['status'] != 'success':
+            return self._handle_error("Multi-asset data retrieval failed", data_result)
+        return self.multi_asset_agent.execute(data_result['data'], **kwargs)
+
+    def analyze_ml(
+        self,
+        ticker: str,
+        period: str = '5y',
+        **kwargs
+    ) -> Dict:
+        """Train and evaluate a walk-forward machine-learning signal."""
+        data_result = self.data_agent.execute(tickers=ticker, period=period)
+        if data_result['status'] != 'success':
+            return self._handle_error("ML data retrieval failed", data_result)
+        return self.ml_agent.execute(data_result['data'], **kwargs)
+
+    def monitor_market(
+        self,
+        tickers: List[str],
+        rules: List[Dict],
+        notifiers=None,
+        interval: str = '1m',
+        poll_seconds: float = 60.0,
+        max_updates: Optional[int] = None,
+    ) -> List[Dict]:
+        """Poll live quotes, evaluate rules, and send notifications."""
+        streamer = MarketDataStreamer(tickers=tickers, interval=interval)
+        return self.alert_agent.monitor(
+            streamer,
+            rules,
+            notifiers=notifiers,
+            poll_seconds=poll_seconds,
+            max_updates=max_updates,
+        )
+
     def explain_concept(self, concept: str) -> str:
         """
         Explain a quantitative finance concept

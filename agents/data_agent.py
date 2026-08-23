@@ -30,7 +30,8 @@ class DataAgent:
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
         period: str = "1y",
-        interval: str = "1d"
+        interval: str = "1d",
+        **kwargs
     ) -> Dict:
         """
         Execute data retrieval task

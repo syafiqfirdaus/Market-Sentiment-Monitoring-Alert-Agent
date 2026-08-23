@@ -36,6 +36,10 @@ try:
     from agents.analysis_agent import AnalysisAgent
     from agents.visualization_agent import VisualizationAgent
     from agents.report_agent import ReportAgent
+    from agents.portfolio_agent import PortfolioAgent
+    from agents.multi_asset_agent import MultiAssetAgent
+    from agents.ml_agent import MLAgent
+    from agents.alert_agent import AlertAgent
     print("   [OK] All agents imported successfully")
 except ImportError as e:
     print(f"   [FAIL] Agent import failed: {e}")
@@ -46,6 +50,8 @@ try:
     from tools.data_loader import DataLoader
     from tools.indicators import TechnicalIndicators
     from tools.plotting import Plotter
+    from tools.market_stream import MarketDataStreamer
+    from tools.data_utils import extract_close_prices
     print("   [OK] All tools imported successfully")
 except ImportError as e:
     print(f"   [FAIL] Tool import failed: {e}")

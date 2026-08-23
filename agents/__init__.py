@@ -7,6 +7,10 @@ from .feature_agent import FeatureAgent
 from .analysis_agent import AnalysisAgent
 from .visualization_agent import VisualizationAgent
 from .report_agent import ReportAgent
+from .portfolio_agent import PortfolioAgent
+from .multi_asset_agent import MultiAssetAgent
+from .ml_agent import MLAgent
+from .alert_agent import AlertAgent
 
 __all__ = [
     'MainAgent',
@@ -14,5 +18,9 @@ __all__ = [
     'FeatureAgent',
     'AnalysisAgent',
     'VisualizationAgent',
-    'ReportAgent'
+    'ReportAgent',
+    'PortfolioAgent',
+    'MultiAssetAgent',
+    'MLAgent',
+    'AlertAgent',
 ]

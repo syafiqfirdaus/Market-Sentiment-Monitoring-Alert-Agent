@@ -1,6 +1,6 @@
 # Market Sentiment Monitoring & Alert Agent
 
-A multi-agent quantitative research system for analyzing stocks and ETFs. This system implements a modular architecture with specialized agents for data retrieval, feature engineering, strategy analysis, visualization, and reporting.
+A multi-agent quantitative research system for stocks, ETFs, and portfolios. It combines cost-aware backtesting, constrained portfolio optimization, cross-sectional strategies, walk-forward machine learning, live market polling, notification channels, and an interactive web dashboard.
 
 ## Architecture
 
@@ -36,6 +36,22 @@ Coordinates all sub-agents and manages the complete workflow.
    - Provides key findings and interpretations
    - Recommends next steps
 
+6. **Portfolio Optimization Agent**
+   - Maximum-Sharpe, minimum-volatility, and equal-weight allocations
+   - Long-only bounds and per-asset weight constraints
+
+7. **Multi-Asset Strategy Agent**
+   - Cross-sectional momentum ranking
+   - Periodic long-only or long/short rebalancing with execution costs
+
+8. **Machine Learning Agent**
+   - Walk-forward logistic classification with time-ordered training
+   - Predictive and cost-adjusted strategy metrics
+
+9. **Alert Notification Agent**
+   - Price and percentage-change rules with duplicate suppression
+   - Console, email, and JSON webhook delivery
+
 ## Features
 
 ✅ **Easy to Use**: Simple API for running complete analyses  
@@ -45,6 +61,13 @@ Coordinates all sub-agents and manages the complete workflow.
 ✅ **Detailed Reports**: Structured summaries with interpretations  
 ✅ **Session Management**: Store and retrieve analysis history  
 ✅ **Beginner Friendly**: Explanations of quant concepts built-in  
+✅ **Portfolio Research**: Constrained allocation and multi-asset momentum
+
+✅ **Machine Learning**: Walk-forward signals without random train/test leakage
+
+✅ **Live Monitoring**: Polling stream with email and webhook alerts
+
+✅ **Web Interface**: Streamlit dashboard for every major workflow
 
 ## Installation
 
@@ -59,6 +82,12 @@ Coordinates all sub-agents and manages the complete workflow.
 2. Install dependencies:
 ```bash
 pip install -r requirements.txt
+```
+
+3. Launch the dashboard:
+
+```bash
+streamlit run dashboard.py
 ```
 
 ## Quick Start
@@ -98,6 +127,60 @@ comparison = agent.compare_strategies(
 
 print(comparison['report'])
 ```
+
+### Portfolio and Multi-Asset Research
+
+```python
+portfolio = agent.optimize_portfolio(
+    ['SPY', 'QQQ', 'TLT', 'GLD'],
+    period='2y',
+    objective='max_sharpe',
+    max_weight=0.50,
+)
+
+multi_asset = agent.analyze_multi_asset(
+    ['SPY', 'QQQ', 'IWM', 'EFA', 'EEM'],
+    period='2y',
+    lookback=63,
+    rebalance_frequency=21,
+    top_n=2,
+    transaction_cost_bps=5,
+    slippage_bps=3,
+)
+```
+
+### Walk-Forward Machine Learning
+
+```python
+ml_results = agent.analyze_ml(
+    'SPY',
+    period='5y',
+    probability_threshold=0.55,
+    transaction_cost_bps=5,
+    slippage_bps=3,
+)
+```
+
+### Live Alerts
+
+```python
+from agents.alert_agent import WebhookNotifier
+
+rules = [
+    {'ticker': 'SPY', 'operator': 'change_below', 'threshold': -0.01},
+    {'ticker': 'QQQ', 'operator': 'price_above', 'threshold': 600},
+]
+
+agent.monitor_market(
+    ['SPY', 'QQQ'],
+    rules,
+    notifiers=[WebhookNotifier('https://example.com/market-alerts')],
+    poll_seconds=60,
+)
+```
+
+Live data is provider-dependent and may be delayed. Notification calls are
+opt-in; secrets should be supplied at runtime and never committed.
 
 ### Custom Analysis
 
@@ -258,15 +341,23 @@ Analysis outputs are saved to the `logs/` directory by default:
 │   ├── data_agent.py          # Data retrieval
 │   ├── feature_agent.py       # Feature engineering
 │   ├── analysis_agent.py      # Strategy analysis
+│   ├── portfolio_agent.py     # Constrained portfolio optimization
+│   ├── multi_asset_agent.py   # Cross-sectional strategies
+│   ├── ml_agent.py            # Walk-forward ML signals
+│   ├── alert_agent.py         # Rules and notification delivery
 │   ├── visualization_agent.py # Plotting
 │   └── report_agent.py        # Report generation
 │
 ├── tools/
 │   ├── __init__.py
 │   ├── data_loader.py         # Yahoo Finance integration
+│   ├── data_utils.py          # Single/multi-asset normalization
+│   ├── market_stream.py       # Polling live-data stream
 │   ├── indicators.py          # Technical indicators
 │   └── plotting.py            # Visualization tools
 │
+├── deployment/kaggle/         # Kaggle Kernel package and metadata
+├── dashboard.py               # Interactive Streamlit web app
 ├── logs/                       # Output directory
 ├── notebooks/                  # Example notebooks
 ├── tests/                      # Unit tests
@@ -337,15 +428,20 @@ The system includes comprehensive logging:
 
 Logs are saved to `logs/agent_run_[timestamp].log`
 
-## Future Enhancements
+## Enhancement Roadmap
 
-- [ ] Portfolio optimization
-- [ ] Multi-asset strategies
-- [ ] Machine learning integration
-- [ ] Real-time data streaming
-- [ ] Alert notifications
-- [ ] Web dashboard interface
-- [ ] Deployment on Kaggle Notebooks
+- [x] Portfolio optimization
+- [x] Multi-asset strategies
+- [x] Machine learning integration
+- [x] Real-time market-data streaming interface
+- [x] Alert notifications
+- [x] Web dashboard interface
+- [x] Deployment package for Kaggle Notebooks
+
+The live stream uses configurable polling so it works with Yahoo Finance and can
+be replaced by a lower-latency provider. The Kaggle package is ready to publish
+with `kaggle kernels push -p deployment/kaggle`; publishing requires the owner's
+Kaggle credentials.
 
 ## Contributing
 
@@ -354,7 +450,7 @@ This is a beginner-focused research tool. Contributions welcome!
 ### Contributors
 
 - [Syafiq Firdaus](https://github.com/syafiqfirdaus) — creator and maintainer
-- [Codex AI](https://openai.com/codex/) — quantitative validation, tests, and repository hygiene
+- [Codex AI](https://openai.com/codex/) — quantitative validation, portfolio/ML/alert agents, dashboard, tests, and repository hygiene
 
 ## License
 
@@ -370,7 +466,7 @@ For questions or issues, please refer to the code documentation or create an iss
 
 ---
 
-**Built with**: Python, pandas, yfinance, matplotlib, seaborn
+**Built with**: Python, pandas, SciPy, scikit-learn, yfinance, Streamlit, matplotlib, seaborn
 
 **Agent Architecture**: Multi-agent system with specialized sub-agents
 

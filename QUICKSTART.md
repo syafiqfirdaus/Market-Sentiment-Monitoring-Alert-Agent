@@ -8,6 +8,9 @@ pip install -r requirements.txt
 
 # Test installation
 python test_installation.py
+
+# Launch the web dashboard
+streamlit run dashboard.py
 ```
 
 ## Basic Usage
@@ -41,6 +44,8 @@ print(results['report'])
 
 - `agents/main_agent.py` - Main orchestrator
 - `notebooks/example_usage.py` - Complete examples
+- `dashboard.py` - Interactive web interface
+- `deployment/kaggle/` - Kaggle deployment package
 - `README.md` - Full documentation
 - `test_installation.py` - Installation verification
 
@@ -71,6 +76,35 @@ print(comparison['report'])
 ```python
 explanation = agent.explain_concept('sharpe_ratio')
 print(explanation)
+```
+
+### Optimize a Portfolio
+
+```python
+portfolio = agent.optimize_portfolio(
+    ['SPY', 'QQQ', 'TLT', 'GLD'],
+    objective='max_sharpe',
+    max_weight=0.5,
+)
+print(portfolio['weights'])
+```
+
+### Run a Multi-Asset Strategy
+
+```python
+result = agent.analyze_multi_asset(
+    ['SPY', 'QQQ', 'IWM', 'EFA', 'EEM'],
+    lookback=63,
+    rebalance_frequency=21,
+    top_n=2,
+)
+```
+
+### Train a Walk-Forward Model
+
+```python
+ml_result = agent.analyze_ml('SPY', period='5y')
+print(ml_result['metrics'])
 ```
 
 ## Output Location
