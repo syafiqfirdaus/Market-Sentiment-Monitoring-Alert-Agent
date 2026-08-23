@@ -14,17 +14,17 @@ try:
     import numpy as np
     import matplotlib.pyplot as plt
     import seaborn as sns
-    print("   ✓ Core libraries OK")
+    print("   [OK] Core libraries OK")
 except ImportError as e:
-    print(f"   ✗ Missing core library: {e}")
+    print(f"   [FAIL] Missing core library: {e}")
     sys.exit(1)
 
 try:
     print("\n2. Testing yfinance...")
     import yfinance as yf
-    print("   ✓ yfinance OK")
+    print("   [OK] yfinance OK")
 except ImportError as e:
-    print(f"   ✗ yfinance not installed: {e}")
+    print(f"   [FAIL] yfinance not installed: {e}")
     print("   Run: pip install yfinance")
     sys.exit(1)
 
@@ -36,9 +36,9 @@ try:
     from agents.analysis_agent import AnalysisAgent
     from agents.visualization_agent import VisualizationAgent
     from agents.report_agent import ReportAgent
-    print("   ✓ All agents imported successfully")
+    print("   [OK] All agents imported successfully")
 except ImportError as e:
-    print(f"   ✗ Agent import failed: {e}")
+    print(f"   [FAIL] Agent import failed: {e}")
     sys.exit(1)
 
 try:
@@ -46,29 +46,29 @@ try:
     from tools.data_loader import DataLoader
     from tools.indicators import TechnicalIndicators
     from tools.plotting import Plotter
-    print("   ✓ All tools imported successfully")
+    print("   [OK] All tools imported successfully")
 except ImportError as e:
-    print(f"   ✗ Tool import failed: {e}")
+    print(f"   [FAIL] Tool import failed: {e}")
     sys.exit(1)
 
 try:
     print("\n5. Testing utils...")
     from utils import setup_logging
-    print("   ✓ Utils imported successfully")
+    print("   [OK] Utils imported successfully")
 except ImportError as e:
-    print(f"   ✗ Utils import failed: {e}")
+    print(f"   [FAIL] Utils import failed: {e}")
     sys.exit(1)
 
 try:
     print("\n6. Initializing main agent...")
     agent = MainAgent()
-    print("   ✓ Main agent initialized successfully")
+    print("   [OK] Main agent initialized successfully")
 except Exception as e:
-    print(f"   ✗ Agent initialization failed: {e}")
+    print(f"   [FAIL] Agent initialization failed: {e}")
     sys.exit(1)
 
 print("\n" + "=" * 60)
-print("✓ ALL TESTS PASSED!")
+print("[OK] ALL TESTS PASSED!")
 print("=" * 60)
 print("\nThe Quant Research Agent system is ready to use.")
 print("\nQuick start:")

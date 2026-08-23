@@ -129,7 +129,8 @@ Uses Z-scores to identify overbought/oversold conditions.
 results = agent.analyze(
     ticker='SPY', 
     strategy='mean_reversion',
-    entry_threshold=2.0  # Z-score threshold
+    entry_threshold=2.0,
+    exit_threshold=0.5  # Close after the Z-score re-enters this band
 )
 ```
 
@@ -181,6 +182,46 @@ The Feature Engineering Agent supports:
 - **bollinger**: Bollinger Bands
 - **momentum**: 12-1 month momentum
 
+## Research Validation
+
+Backtests delay signals by one period to prevent same-period look-ahead. Realistic
+execution assumptions can be supplied in basis points:
+
+```python
+results = agent.analyze(
+    ticker='SPY',
+    strategy='momentum',
+    transaction_cost_bps=5,
+    slippage_bps=3,
+    risk_free_rate=0.04,
+)
+```
+
+Parameter selection should be performed out of sample. The analysis agent provides
+a rolling walk-forward procedure that selects the best training-window Sharpe ratio
+and evaluates only the subsequent unseen window:
+
+```python
+walk_forward = agent.analysis_agent.walk_forward(
+    data=agent.session['data'],
+    features=agent.session['features'],
+    strategy='mean_reversion',
+    parameter_grid=[
+        {'entry_threshold': 1.5, 'exit_threshold': 0.25},
+        {'entry_threshold': 2.0, 'exit_threshold': 0.5},
+        {'entry_threshold': 2.5, 'exit_threshold': 0.75},
+    ],
+    train_size=252,
+    test_size=63,
+    transaction_cost_bps=5,
+    slippage_bps=3,
+)
+```
+
+This is a research baseline rather than evidence that a strategy will generalize.
+The reported t-test tests whether mean daily strategy return differs from zero; it
+does not correct for trying many strategies or parameters.
+
 ## Performance Metrics
 
 The system computes comprehensive performance metrics:
@@ -190,8 +231,11 @@ The system computes comprehensive performance metrics:
 - **Volatility**: Annualized standard deviation
 - **Sharpe Ratio**: Risk-adjusted returns
 - **Maximum Drawdown**: Largest peak-to-trough decline
-- **Win Rate**: Percentage of profitable trades
-- **Number of Trades**: Total trading signals
+- **Benchmark Return / Alpha**: Comparison with buy-and-hold over the same dates
+- **Trading Costs and Turnover**: Costs charged whenever the executed position changes
+- **Win Rate**: Percentage of profitable completed position episodes
+- **Number of Trades**: Completed position episodes; an open final position is excluded
+- **Return t-statistic / p-value**: Baseline statistical-significance check
 
 ## Output Files
 
@@ -306,6 +350,11 @@ Logs are saved to `logs/agent_run_[timestamp].log`
 ## Contributing
 
 This is a beginner-focused research tool. Contributions welcome!
+
+### Contributors
+
+- [Syafiq Firdaus](https://github.com/syafiqfirdaus) — creator and maintainer
+- [Codex AI](https://openai.com/codex/) — quantitative validation, tests, and repository hygiene
 
 ## License
 

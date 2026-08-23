@@ -139,15 +139,23 @@ class ReportAgent:
         report_lines.append(f"Volatility (Annualized): {metrics.get('volatility', 0):.2%}")
         report_lines.append(f"Sharpe Ratio: {metrics.get('sharpe_ratio', 0):.2f}")
         report_lines.append(f"Maximum Drawdown: {metrics.get('max_drawdown', 0):.2%}")
+        report_lines.append(f"Benchmark Return: {metrics.get('benchmark_total_return', 0):.2%}")
+        report_lines.append(f"Annualized Alpha: {metrics.get('annualized_alpha', 0):.2%}")
+        report_lines.append(f"Trading Costs: {metrics.get('total_cost', 0):.2%}")
+        report_lines.append(
+            f"Return t-test p-value: {metrics.get('return_p_value', 1):.4f} "
+            f"(5% significant: {metrics.get('statistically_significant_5pct', False)})"
+        )
         report_lines.append("")
         
         # Trading Statistics
         report_lines.append("TRADING STATISTICS")
         report_lines.append("-" * 80)
-        report_lines.append(f"Number of Trades: {metrics.get('num_trades', 0)}")
+        report_lines.append(f"Completed Trades: {metrics.get('num_trades', 0)}")
         report_lines.append(f"Buy Signals: {metrics.get('num_buy_signals', 0)}")
         report_lines.append(f"Sell Signals: {metrics.get('num_sell_signals', 0)}")
         report_lines.append(f"Win Rate: {metrics.get('win_rate', 0):.2%}")
+        report_lines.append(f"Average Completed-Trade Return: {metrics.get('average_trade_return', 0):.2%}")
         report_lines.append("")
         
         # Key Findings
@@ -236,6 +244,15 @@ class ReportAgent:
             findings.append(f"Balanced win rate of {win_rate:.2%}")
         else:
             findings.append(f"Low win rate of {win_rate:.2%} suggests strategy refinement needed")
+
+        alpha = metrics.get('annualized_alpha', 0)
+        findings.append(f"Annualized return versus buy-and-hold: {alpha:+.2%}")
+
+        p_value = metrics.get('return_p_value', 1)
+        if p_value < 0.05:
+            findings.append(f"Mean daily return is significant at 5% (p={p_value:.4f})")
+        else:
+            findings.append(f"No 5% statistical significance in mean daily return (p={p_value:.4f})")
         
         return findings
     
@@ -280,7 +297,7 @@ class ReportAgent:
         if sharpe > 1.0:
             steps.append("Perform robustness testing across different time periods")
             steps.append("Test strategy on related instruments or asset classes")
-            steps.append("Implement transaction cost analysis")
+            steps.append("Stress-test transaction-cost and slippage assumptions")
             steps.append("Consider position sizing and portfolio construction")
         elif sharpe > 0:
             steps.append("Optimize strategy parameters for better risk-adjusted returns")

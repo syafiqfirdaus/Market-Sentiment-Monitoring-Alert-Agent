@@ -228,7 +228,8 @@ class MainAgent:
             comparison_result = self.analysis_agent.compare_strategies(
                 data=data_result['data'],
                 features=feature_result['data'],
-                strategies=strategies
+                strategies=strategies,
+                **kwargs
             )
             
             if comparison_result['status'] != 'success':
